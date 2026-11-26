@@ -140,7 +140,7 @@ Codeunit 50082 "Automaticos TRADE INN"
         ADAIA: Record adaia;
         NOMDIR: TEXT;
         PriceListLine: Record "Price List Line";
-
+        DESCUENTO: Decimal;
 
     procedure GrabaStockCatit()
     var
@@ -291,6 +291,14 @@ Codeunit 50082 "Automaticos TRADE INN"
                                 pvpr := round(item."PVP-Web", 0.01);
                             end;
 
+                            DESCUENTO := 30;
+                            PriceListLine.Reset;
+                            PriceListLine.SetRange("Asset No.", Item."No.");
+                            PriceListLine.SetRange("Price List Code", 'TRADEINN-BLACK-2026');
+                            if PriceListLine.FindLast then begin
+                                DESCUENTO := PriceListLine."Line Discount %";
+                            end;
+
                             IVA := 0;
                             if VATPostingSetup.Get('NACIONAL', Item."VAT Prod. Posting Group") then begin
                                 IVA := VATPostingSetup."VAT+EC %";
@@ -337,7 +345,7 @@ Codeunit 50082 "Automaticos TRADE INN"
                                               Format(DISPONI) + ';' +
                                               ';' +
                                               Format(DedimalCode(PRECIO)) + ';' +
-                                              Format('30') + ';' +
+                                              Format(DedimalCode(DESCUENTO)) + ';' +
                                               Format(DedimalCode(pvpr));
 
 
