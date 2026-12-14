@@ -10,15 +10,15 @@ Page 50093 Preparadores
         {
             repeater(Group)
             {
-                field(Preparador;Rec.Preparador)
+                field(Preparador; Rec.Preparador)
                 {
                     ApplicationArea = Basic;
                 }
-                field(Nombre;Rec.Nombre)
+                field(Nombre; Rec.Nombre)
                 {
                     ApplicationArea = Basic;
                 }
-                field("Printer Name";Rec."Printer Name")
+                field("Printer Name"; Rec."Printer Name")
                 {
                     ApplicationArea = Basic;
                 }
