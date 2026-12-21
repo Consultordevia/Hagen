@@ -17938,6 +17938,16 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Fichero Stock.csv - NamedType Text1100009</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1625780105 - NamedType 3267999523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MESES tiene que ser 1 o más: la limpieza de correos enviados no borra correos del último mes.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Limpieza correos enviados - NamedType MesesMinimoErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1625780105 - NamedType 3168336826" size-unit="char" translate="yes" xml:space="preserve">
+          <source>El parámetro «%1» de la limpieza de correos enviados no es válido. Formato: MESES=3;LOTE=100;MAXIMO=20000;MINUTOS=60</source>
+          <note from="Developer" annotates="general" priority="2">%1 = parte de la cadena de parámetros que no se entiende</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Limpieza correos enviados - NamedType ParametroNoValidoErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 83530048 - NamedType 402075624" size-unit="char" translate="yes" xml:space="preserve">
           <source>&lt;Integer&gt;</source>
           <note from="Developer" annotates="general" priority="2"></note>
