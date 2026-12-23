@@ -15,6 +15,7 @@ Codeunit 50025 "Automaticos stock hagen"
     var
         ExistenciaHAGEN: Decimal;
         StockWeb: Codeunit StockWeb;
+        GuardarStockArticulo: Codeunit GuardarStockArticulo;
         Item2: Record Item;
         ELMIN: Decimal;
         RecBom: Record "BOM Component";
@@ -99,13 +100,9 @@ Codeunit 50025 "Automaticos stock hagen"
                         Item2.CalcFields(Inventory, "Existencia FOB", Item2."Existencia SILLA", Item2."Qty. on Sales Order");
                         ExistenciaHAGEN := Item2.Inventory - Item2."Existencia FOB" - Item2."Qty. on Sales Order" - Item2."Stock para Catit";
                     end;
-                    if Item."Stock en HAGEN" <> ExistenciaHAGEN then begin
-                        Item."Actualizar WEB" := true;
-                    end;
                 end;
-                Item."Stock en HAGEN" := ExistenciaHAGEN;
-                Item.Modify;
-                Commit;
+                GuardarStockArticulo.PrepararStockHagen(ExistenciaHAGEN, Item."Estado Producto" <> 2);
+                GuardarStock();
             until Item.Next = 0;
 
         Commit;
@@ -131,11 +128,24 @@ Codeunit 50025 "Automaticos stock hagen"
                     if ELMIN = 9999 then begin
                         ELMIN := 0;
                     end;
-                    Item."Stock en HAGEN" := ELMIN;
-                    Item.Modify;
-                    Commit;
+                    GuardarStockArticulo.PrepararStockHagen(ELMIN, false);
+                    GuardarStock();
                 end;
             until Item.Next = 0;
+    end;
+
+    /// <summary>
+    /// REQ-004877 - Guarda lo preparado en GuardarStockArticulo para el artículo del bucle, en su
+    /// propia transacción: si la ficha está bloqueada o ha cambiado, ese artículo queda para la
+    /// pasada siguiente y la cola sigue con los demás.
+    /// </summary>
+    local procedure GuardarStock()
+    begin
+        if not GuardarStockArticulo.HayCambios(Item) then
+            exit;
+        Commit();
+        if not GuardarStockArticulo.Run(Item) then
+            Session.LogMessage('HAGEN-STOCK-ERR', GetLastErrorText(), Verbosity::Warning, DataClassification::SystemMetadata, TelemetryScope::ExtensionPublisher, 'articulo', Item."No.");
     end;
 
     local procedure ProductoCliente()
@@ -842,19 +852,12 @@ Codeunit 50025 "Automaticos stock hagen"
                             FECHARECEP := Rec39."Expected Receipt Date";
                         end;
                     end;
-                    Item."Stock para la web" := 0;
                 end;
                 // REQ-000145: el cálculo vive ahora en el codeunit StockWeb, que es
                 // el único sitio donde se decide qué stock se ofrece en la web.
-                Item."Stock para la web" := StockWeb.Calcular(Item);
-
-                Item."Fecha disponible Web" := FECHARECEP;
-                Item."Fecha en picking" := FechaPicking.CalcularFechaEnPicking(Item); // REQ-001407: una sola regla, ver codeunit 50008
-
-
-
-
-                Item.Modify;
+                // REQ-001407: una sola regla para la fecha en picking, ver codeunit 50008
+                GuardarStockArticulo.PrepararWeb(StockWeb.Calcular(Item), FECHARECEP, FechaPicking.CalcularFechaEnPicking(Item));
+                GuardarStock();
             until Item.Next = 0;
     end;
 }
