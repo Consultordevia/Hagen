@@ -104,6 +104,7 @@ permissionset 50000 GeneratedPermission
         codeunit "Automaticos Cartas" = X,
         codeunit "Automaticos Leroy Merlin" = X,
         codeunit "Automaticos MIRAVIA" = X,
+        codeunit GuardarStockArticulo = X,
         codeunit FicherosHagen = X,
         page "Albaranes dia" = X,
         page "Albaranes dia-2" = X,
