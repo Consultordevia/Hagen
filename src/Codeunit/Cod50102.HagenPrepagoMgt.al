@@ -2,6 +2,7 @@ codeunit 50200 "Hagen Prepago Mgt."
 {
     var
         CobroRepetidoErr: Label 'El pedido %1 ya tiene registrado un cobro con la referencia %2.', Comment = '%1 = nº de pedido, %2 = referencia del cobro';
+        CobroYaAplicadoErr: Label 'El asiento del cobro ya está aplicado y no puede anularse directamente.';
 
     procedure RegisterPayment(var PrepagoPedido: Record "Hagen Prepago Pedido")
     var
@@ -72,8 +73,12 @@ codeunit 50200 "Hagen Prepago Mgt."
         end;
 
         SalesSetup.Get();
-        if SalesSetup."Forma pago PAGADO" <> '' then
+        if SalesSetup."Forma pago PAGADO" <> '' then begin
+            // REQ-004753: se guarda la forma de pago que tenía, para devolverla si se anula el cobro.
+            if SalesHeader."Payment Method Code" <> SalesSetup."Forma pago PAGADO" then
+                PrepagoPedido."Forma Pago Anterior" := SalesHeader."Payment Method Code";
             SalesHeader."Payment Method Code" := SalesSetup."Forma pago PAGADO";
+        end;
 
         SalesHeader.Modify();
 
@@ -108,16 +113,19 @@ codeunit 50200 "Hagen Prepago Mgt."
             exit;
 
         CustLedgerEntry.Get(PrepagoPedido."Cust. Ledger Entry No.");
-        if not CustLedgerEntry.Open then
-            Error('El asiento del cobro ya está aplicado y no puede anularse directamente.');
+        CustLedgerEntry.CalcFields("Original Amount", "Remaining Amount");
+        if (not CustLedgerEntry.Open) or (CustLedgerEntry."Remaining Amount" <> CustLedgerEntry."Original Amount") then
+            Error(CobroYaAplicadoErr);
 
-        // Registrar el asiento inverso y aplicarlo contra el original
+        // Registrar el asiento inverso y aplicarlo contra el original.
+        // REQ-004753: es un reembolso, porque BC no admite un pago de cliente con el signo cambiado. Lleva el nº
+        // de movimiento del cobro para no repetirse, y liquida ese movimiento aunque otro tenga la misma referencia.
         SourceCodeSetup.Get();
         GenJnlLine.Init();
         GenJnlLine."Line No." := 10000;
         GenJnlLine."Posting Date" := WorkDate();
-        GenJnlLine."Document Type" := GenJnlLine."Document Type"::Payment;
-        GenJnlLine."Document No." := CopyStr('A-' + PrepagoPedido."Document No.", 1, MaxStrLen(GenJnlLine."Document No."));
+        GenJnlLine."Document Type" := GenJnlLine."Document Type"::Refund;
+        GenJnlLine."Document No." := CopyStr('A-' + Format(CustLedgerEntry."Entry No.", 0, 9), 1, MaxStrLen(GenJnlLine."Document No."));
         GenJnlLine."External Document No." := PrepagoPedido."Sales Order No.";
         GenJnlLine.Description :=
             CopyStr('Anulación Prepago ' + PrepagoPedido."Sales Order No.", 1, MaxStrLen(GenJnlLine.Description));
@@ -125,23 +133,26 @@ codeunit 50200 "Hagen Prepago Mgt."
         GenJnlLine."Account Type" := GenJnlLine."Account Type"::"Bank Account";
         GenJnlLine.Validate("Account No.", PrepagoPedido."Company Bank Account No.");
         GenJnlLine."Bal. Account Type" := GenJnlLine."Bal. Account Type"::Customer;
-        SalesHeader.Get(SalesHeader."Document Type"::Order, PrepagoPedido."Sales Order No.");
-        GenJnlLine.Validate("Bal. Account No.", GetBillingCustomerNo(PrepagoPedido, SalesHeader."Sell-to Customer No."));
+        GenJnlLine.Validate("Bal. Account No.", CustLedgerEntry."Customer No.");
         GenJnlLine.Validate(Amount, -PrepagoPedido.Amount);
-        GenJnlLine."Applies-to Doc. Type" := GenJnlLine."Applies-to Doc. Type"::Payment;
-        GenJnlLine."Applies-to Doc. No." := PrepagoPedido."Document No.";
+        GenJnlLine."Applies-to ID" := GenJnlLine."Document No.";
+        CustLedgerEntry."Applies-to ID" := GenJnlLine."Applies-to ID";
+        CustLedgerEntry."Amount to Apply" := CustLedgerEntry."Remaining Amount";
+        Codeunit.Run(Codeunit::"Cust. Entry-Edit", CustLedgerEntry);
 
         GenJnlPostLine.RunWithCheck(GenJnlLine);
 
         // Limpiar el vínculo en el pedido de venta
-        if SalesHeader.Get(SalesHeader."Document Type"::Order, PrepagoPedido."Sales Order No.") then
+        if SalesHeader.Get(SalesHeader."Document Type"::Order, PrepagoPedido."Sales Order No.") then begin
             if SalesHeader."Applies-to Doc. No." = PrepagoPedido."Document No." then begin
                 SalesHeader."Applies-to Doc. Type" := SalesHeader."Applies-to Doc. Type"::" ";
                 SalesHeader."Applies-to Doc. No." := OtroCobroRegistrado(PrepagoPedido);
                 if SalesHeader."Applies-to Doc. No." <> '' then
                     SalesHeader."Applies-to Doc. Type" := SalesHeader."Applies-to Doc. Type"::Payment;
-                SalesHeader.Modify();
             end;
+            DevolverFormaPago(SalesHeader, PrepagoPedido);
+            SalesHeader.Modify();
+        end;
 
         PrepagoPedido.Status := PrepagoPedido.Status::Pendiente;
         PrepagoPedido."Cust. Ledger Entry No." := 0;
@@ -320,6 +331,34 @@ codeunit 50200 "Hagen Prepago Mgt."
         if PrepagoPedido.FindFirst() then
             exit(PrepagoPedido."Document No.");
         exit('');
+    end;
+
+    // Sin ningún cobro vivo, el pedido deja de estar PAGADO: recupera la forma de pago que tenía antes de cobrarse
+    // o, si no se guardó (cobros anteriores a la 1.0.0.1814), la de la ficha del cliente.
+    local procedure DevolverFormaPago(var SalesHeader: Record "Sales Header"; PrepagoAnulado: Record "Hagen Prepago Pedido")
+    var
+        PrepagoPedido: Record "Hagen Prepago Pedido";
+        Customer: Record Customer;
+        SalesSetup: Record "Sales & Receivables Setup";
+    begin
+        SalesSetup.Get();
+        if (SalesSetup."Forma pago PAGADO" = '') or (SalesHeader."Payment Method Code" <> SalesSetup."Forma pago PAGADO") then
+            exit;
+
+        FiltrarCobros(PrepagoPedido, SalesHeader."No.");
+        PrepagoPedido.SetFilter("Entry No.", '<>%1', PrepagoAnulado."Entry No.");
+        if not PrepagoPedido.IsEmpty() then
+            exit;
+
+        // La guarda el primer cobro del pedido, que puede haberse anulado antes que este.
+        PrepagoPedido.Reset();
+        PrepagoPedido.SetRange("Sales Order No.", SalesHeader."No.");
+        PrepagoPedido.SetFilter("Forma Pago Anterior", '<>%1', '');
+        if PrepagoPedido.FindLast() then
+            SalesHeader."Payment Method Code" := PrepagoPedido."Forma Pago Anterior"
+        else
+            if Customer.Get(SalesHeader."Sell-to Customer No.") then
+                SalesHeader."Payment Method Code" := Customer."Payment Method Code";
     end;
 
     // Sin referencia, el primer cobro lleva el nº de pedido y los siguientes, nº de pedido-2, -3…
