@@ -334,7 +334,7 @@ codeunit 50200 "Hagen Prepago Mgt."
     end;
 
     // Sin ningún cobro vivo, el pedido deja de estar PAGADO: recupera la forma de pago que tenía antes de cobrarse
-    // o, si no se guardó (cobros anteriores a la 1.0.0.1814), la de la ficha del cliente.
+    // o, si no se guardó (cobros anteriores a la 1.0.0.1816), la de la ficha del cliente.
     local procedure DevolverFormaPago(var SalesHeader: Record "Sales Header"; PrepagoAnulado: Record "Hagen Prepago Pedido")
     var
         PrepagoPedido: Record "Hagen Prepago Pedido";

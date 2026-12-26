@@ -597,6 +597,8 @@ tableextension 50104 Customer extends "Customer"
         }
         field(50759; "Contraseña WEB"; Text[30])
         {
+            // Sin uso desde 2019 y con contraseñas de clientes: no se enseña en ninguna página ni servicio web.
+            AllowInCustomizations = Never;
 
             trigger OnValidate()
             begin
