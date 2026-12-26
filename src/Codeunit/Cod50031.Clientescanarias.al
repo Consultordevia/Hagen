@@ -246,7 +246,6 @@ Codeunit 50031 "Clientes canarias"
                             RecClieC."Localizacion tienda" := RecClieH."Localizacion tienda";
                             RecClieC."Tipo negocio" := RecClieH."Tipo negocio";
                             RecClieC."Año apertura" := RecClieH."Año apertura";
-                            RecClieC."Contraseña WEB" := RecClieH."Contraseña WEB";
                             RecClieC."Nº proveedor" := RecClieH."Nº proveedor";
                             RecClieC."Usuario Web" := RecClieH."Usuario Web";
                             RecClieC."Nombre para email" := RecClieH."Nombre para email";
