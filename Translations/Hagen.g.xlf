@@ -17938,6 +17938,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Fichero Stock.csv - NamedType Text1100009</note>
         </trans-unit>
+        <trans-unit id="Codeunit 667040669 - NamedType 1728202278" size-unit="char" translate="yes" xml:space="preserve">
+          <source>El pedido %1 ya tiene registrado un cobro con la referencia %2.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = nº de pedido, %2 = referencia del cobro</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Hagen Prepago Mgt. - NamedType CobroRepetidoErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1625780105 - NamedType 3267999523" size-unit="char" translate="yes" xml:space="preserve">
           <source>MESES tiene que ser 1 o más: la limpieza de correos enviados no borra correos del último mes.</source>
           <note from="Developer" annotates="general" priority="2"></note>
