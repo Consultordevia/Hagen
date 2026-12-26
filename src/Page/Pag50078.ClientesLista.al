@@ -1054,10 +1054,6 @@ Page 50078 "Clientes Lista"
                 {
                     ApplicationArea = Basic;
                 }
-                field("Contraseña WEB"; Rec."Contraseña WEB")
-                {
-                    ApplicationArea = Basic;
-                }
                 field("Nº proveedor"; Rec."Nº proveedor")
                 {
                     ApplicationArea = Basic;

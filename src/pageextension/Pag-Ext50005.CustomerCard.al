@@ -204,7 +204,6 @@ pageextension 50005 "Customer Card" extends "Customer Card"
                     ApplicationArea = All;
                 }
                 field("NULO Tipo socio"; Rec."NULO Tipo socio") { ApplicationArea = All; }
-                field("Contraseña WEB"; Rec."Contraseña WEB") { ApplicationArea = All; }
                 field("Nº proveedor"; Rec."Nº proveedor") { ApplicationArea = All; }
                 field("Usuario Web"; Rec."Usuario Web") { ApplicationArea = All; }
                 field("Nombre para email"; Rec."Nombre para email") { ApplicationArea = All; }
