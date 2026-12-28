@@ -14,6 +14,19 @@ codeunit 50201 "Hagen Prepago Event Sub."
         PrepagoMgt.CheckPrepaymentRequired(SalesHeader);
     end;
 
+    // REQ-004753: al facturar un pedido con varios cobros, liquidar contra todos
+    [EventSubscriber(ObjectType::Table, Database::"Gen. Journal Line", 'OnAfterCopyGenJnlLineFromSalesHeaderApplyTo', '', false, false)]
+    local procedure LiquidarCobrosAlFacturar(SalesHeader: Record "Sales Header"; var GenJournalLine: Record "Gen. Journal Line")
+    var
+        PrepagoMgt: Codeunit "Hagen Prepago Mgt.";
+    begin
+        if SalesHeader."Document Type" <> SalesHeader."Document Type"::Order then
+            exit;
+        if GenJournalLine."Document Type" <> GenJournalLine."Document Type"::Invoice then
+            exit;
+        PrepagoMgt.LiquidarTodosLosCobros(SalesHeader, GenJournalLine);
+    end;
+
     // Actualizar estado a Aplicado tras facturar
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Post", 'OnAfterFinalizePosting', '', false, false)]
     local procedure UpdatePrepagoOnPost(
