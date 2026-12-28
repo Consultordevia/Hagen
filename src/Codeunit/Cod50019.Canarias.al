@@ -37,16 +37,7 @@ Codeunit 50019 Canarias
                     Rec36."Your Reference" := Rec110."No.";
                     Rec36."External Document No." := Rec110."No.";
                     Rec36."Nº expedición" := Rec110."Nº expedición";
-                    Rec36."Ship-to Address" := Rec36."Ship-to Address";
-                    Rec36."Ship-to Address 2" := Rec36."Ship-to Address 2";
-                    Rec36."Ship-to City" := Rec36."Ship-to City";
-                    Rec36."Ship-to Code" := Rec36."Ship-to Code";
-                    Rec36."Ship-to Contact" := Rec36."Ship-to Contact";
-                    Rec36."Ship-to Country/Region Code" := Rec36."Ship-to Country/Region Code";
-                    Rec36."Ship-to County" := Rec36."Ship-to County";
-                    Rec36."Ship-to Name" := Rec36."Ship-to Name";
-                    Rec36."Ship-to Name 2" := Rec36."Ship-to Name 2";
-                    Rec36."Ship-to Post Code" := Rec36."Ship-to Post Code";
+                    CopiarDireccionEnvio(Rec36, Rec110);
                     Rec36.Insert(true);
                     Rec36."Posting No. Series" := 'V-FAC+';
                     Rec36.Modify(true);
@@ -172,6 +163,24 @@ Codeunit 50019 Canarias
 
             until Rec112.Next = 0;
 
+    end;
+
+    // REQ-005659 - La factura va a la dirección del albarán. Al validar el cliente, BC pone la
+    // habitual o, si no hay, la de la ficha (Alexis, 28-dic-2026). Se asigna sin validar para que
+    // una dirección que aún no se haya copiado a Canarias no pare el traspaso.
+    internal procedure CopiarDireccionEnvio(var SalesHeader: Record "Sales Header"; SalesShipmentHeader: Record "Sales Shipment Header")
+    begin
+        SalesHeader."Ship-to Code" := SalesShipmentHeader."Ship-to Code";
+        SalesHeader."Ship-to Name" := SalesShipmentHeader."Ship-to Name";
+        SalesHeader."Ship-to Name 2" := SalesShipmentHeader."Ship-to Name 2";
+        SalesHeader."Ship-to Address" := SalesShipmentHeader."Ship-to Address";
+        SalesHeader."Ship-to Address 2" := SalesShipmentHeader."Ship-to Address 2";
+        SalesHeader."Ship-to Post Code" := SalesShipmentHeader."Ship-to Post Code";
+        SalesHeader."Ship-to City" := SalesShipmentHeader."Ship-to City";
+        SalesHeader."Ship-to County" := SalesShipmentHeader."Ship-to County";
+        SalesHeader."Ship-to Country/Region Code" := SalesShipmentHeader."Ship-to Country/Region Code";
+        SalesHeader."Ship-to Contact" := SalesShipmentHeader."Ship-to Contact";
+        SalesHeader."Ship-to Phone No." := SalesShipmentHeader."Ship-to Phone No.";
     end;
 
     var
