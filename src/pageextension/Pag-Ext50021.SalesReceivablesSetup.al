@@ -46,6 +46,11 @@ pageextension 50021 "Sales & Receivables Setup" extends "Sales & Receivables Set
                     ApplicationArea = All;
                     Caption = 'Banco cobros anticipados';
                 }
+                field("Tarifa para ficheros"; Rec."Tarifa para ficheros")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Especifica el grupo de precios de cliente cuya tarifa se usa para calcular los precios de los ficheros de stock.';
+                }
 
             }
         }
