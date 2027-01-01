@@ -293,5 +293,11 @@ tableextension 50038 "Sales&ReceivablesSetup" extends "Sales & Receivables Setup
             Caption = 'Banco cobros anticipados';
             TableRelation = "Bank Account";
         }
+        field(50093; "Tarifa para ficheros"; Code[10])
+        {
+            Caption = 'Tarifa para ficheros';
+            DataClassification = CustomerContent;
+            TableRelation = "Customer Price Group";
+        }
     }
 }

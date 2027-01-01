@@ -47473,6 +47473,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension Sales &amp; Receivables Setup - Control Forma pago PAGADO - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 4145206282 - Control 1463533048 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 4145206282">
+          <source>Especifica el grupo de precios de cliente cuya tarifa se usa para calcular los precios de los ficheros de stock.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Sales &amp; Receivables Setup - Control Tarifa para ficheros - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="PageExtension 280137910 - Action 1981637480 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 280137910">
           <source>Copiar a PEDIDO</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -53022,6 +53027,11 @@
           <source>Shipment Method Code</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension Sales&amp;ReceivablesSetup - Field Shipment Method Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 3625419850 - Field 1463533048 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 4145206282">
+          <source>Tarifa para ficheros</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension Sales&amp;ReceivablesSetup - Field Tarifa para ficheros - Property Caption</note>
         </trans-unit>
         <trans-unit id="TableExtension 3625419850 - Field 2192243813 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 4145206282">
           <source>Tarifa vigente</source>

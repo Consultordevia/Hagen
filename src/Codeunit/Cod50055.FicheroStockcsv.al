@@ -170,6 +170,8 @@ Codeunit 50055 "Fichero Stock.csv"
 
     procedure GrabaStock()
     begin
+        SalesReceivablesSetup.Get();
+        SalesReceivablesSetup.TestField("Tarifa para ficheros");
 
 
 
@@ -309,7 +311,7 @@ Codeunit 50055 "Fichero Stock.csv"
                                 PRECIO := 0;
                                 SalesPrice.Reset;
                                 SalesPrice.SetRange("Product No.", Item."No.");
-                                SalesPrice.SetRange("Source No.", '2025');
+                                SalesPrice.SetRange("Source No.", SalesReceivablesSetup."Tarifa para ficheros");
                                 if SalesPrice.FindLast then begin
                                     PRECIO := SalesPrice."Unit Price";
                                 end;
@@ -424,6 +426,8 @@ Codeunit 50055 "Fichero Stock.csv"
 
     procedure GrabaStock2()
     begin
+        SalesReceivablesSetup.Get();
+        SalesReceivablesSetup.TestField("Tarifa para ficheros");
 
 
 
@@ -576,7 +580,7 @@ Codeunit 50055 "Fichero Stock.csv"
                                 PRECIO := 0;
                                 SalesPrice.Reset;
                                 SalesPrice.SetRange("Product No.", Item."No.");
-                                SalesPrice.SetRange("Source No.", '2025');
+                                SalesPrice.SetRange("Source No.", SalesReceivablesSetup."Tarifa para ficheros");
                                 if SalesPrice.FindLast then begin
                                     PRECIO := SalesPrice."Unit Price";
                                 end;
@@ -736,6 +740,8 @@ Codeunit 50055 "Fichero Stock.csv"
 
     procedure GrabaStock3()
     begin
+        SalesReceivablesSetup.Get();
+        SalesReceivablesSetup.TestField("Tarifa para ficheros");
 
         Item.Reset;
         Item.SetFilter(Item."Estado Producto", '0|1');
@@ -876,7 +882,7 @@ Codeunit 50055 "Fichero Stock.csv"
                                 PRECIO := 0;
                                 SalesPrice.Reset;
                                 SalesPrice.SetRange("Product No.", Item."No.");
-                                SalesPrice.SetRange("Source No.", '2025');
+                                SalesPrice.SetRange("Source No.", SalesReceivablesSetup."Tarifa para ficheros");
                                 if SalesPrice.FindLast then begin
                                     PRECIO := SalesPrice."Unit Price";
                                 end;
@@ -1029,6 +1035,8 @@ Codeunit 50055 "Fichero Stock.csv"
         InStream: InStream;
         TempBlob: Codeunit "Temp Blob";
     begin
+        SalesReceivablesSetup.Get();
+        SalesReceivablesSetup.TestField("Tarifa para ficheros");
 
         Item.Reset;
         Item.SetFilter(Item."Estado Producto", '0|1');
@@ -1171,7 +1179,7 @@ Codeunit 50055 "Fichero Stock.csv"
                                 PRECIO := 0;
                                 SalesPrice.Reset;
                                 SalesPrice.SetRange("Product No.", Item."No.");
-                                SalesPrice.SetRange("Source No.", '2025');
+                                SalesPrice.SetRange("Source No.", SalesReceivablesSetup."Tarifa para ficheros");
                                 if SalesPrice.FindLast then begin
                                     PRECIO := SalesPrice."Unit Price";
                                 end;
@@ -1326,6 +1334,8 @@ Codeunit 50055 "Fichero Stock.csv"
 
     procedure GrabaStock5()
     begin
+        SalesReceivablesSetup.Get();
+        SalesReceivablesSetup.TestField("Tarifa para ficheros");
 
         CarriageReturn := 13; // 13 es el valor ASCII para Carriage Return (CR)
         LineFeed := 10;       // 10 es el valor ASCII para Line Feed (LF)
@@ -1485,7 +1495,7 @@ Codeunit 50055 "Fichero Stock.csv"
                                 PRECIO := 0;
                                 SalesPrice.Reset;
                                 SalesPrice.SetRange("Product No.", Item."No.");
-                                SalesPrice.SetRange("Source No.", '2025');
+                                SalesPrice.SetRange("Source No.", SalesReceivablesSetup."Tarifa para ficheros");
                                 if SalesPrice.FindLast then begin
                                     PRECIO := SalesPrice."Unit Price";
                                 end;
