@@ -72,6 +72,12 @@ table 50200 "Hagen Prepago Pedido"
             Caption = 'Cliente Facturación';
             TableRelation = Customer;
         }
+        field(15; "Forma Pago Anterior"; Code[10])
+        {
+            Caption = 'Forma de pago antes del cobro';
+            TableRelation = "Payment Method";
+            Editable = false;
+        }
     }
 
     keys
